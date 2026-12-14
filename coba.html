@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DASHBOARD SWALAYAN NU CAMPLONG</title>
+    <style>
+        * {margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;}
+        body {background:#f0fdf4;}
+        .login-container{height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#86efac,#fff);padding:20px;}
+        .login-box{background:white;padding:30px;border-radius:16px;box-shadow:0 8px 32px rgba(0,0,0,0.1);width:100%;max-width:420px;}
+        .login-box h2{color:#16a34a;text-align:center;margin-bottom:25px;font-size:24px;}
+        .input-group{margin-bottom:20px;}
+        .input-group label{display:block;margin-bottom:8px;color:#333;font-weight:500;}
+        .input-group input{width:100%;padding:12px;border:2px solid #bbf7d0;border-radius:8px;font-size:16px;}
+        .btn-login{width:100%;padding:13px;border:none;border-radius:8px;background:#22c55e;color:white;font-weight:bold;font-size:16px;cursor:pointer;transition:0.3s;}
+        .btn-login:hover{background:#16a34a;}
+        .dashboard{display:none;}
+        .navbar{background:#22c55e;color:white;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;}
+        .btn-logout{padding:6px 12px;background:white;color:#16a34a;border:none;border-radius:6px;font-weight:bold;cursor:pointer;}
+        .wrapper{display:flex;flex-wrap:wrap;}
+        .sidebar{width:100%;background:#16a34a;padding:15px;}
+        .sidebar button{width:100%;padding:12px;margin-bottom:8px;border:none;border-radius:8px;background:#4ade80;color:#052e16;font-weight:bold;cursor:pointer;}
+        .sidebar button:hover{background:#86efac;}
+        .content{width:100%;padding:20px;}
+        @media (min-width:768px){.sidebar{width:220px;min-height:calc(100vh - 70px);}.content{width:calc(100% - 220px);}}
+        .card{background:white;border-radius:12px;padding:20px;box-shadow:0 4px 16px rgba(0,0,0,0.08);border-left:5px solid #22c55e;margin-bottom:20px;overflow-x:auto;}
+        table{width:100%;border-collapse:collapse;margin-top:20px;min-width:600px;}
+        th{background:#16a34a;color:white;padding:12px;text-align:left;}
+        td{padding:12px;border-bottom:1px solid #dcfce7;}
+        .btn-hijau{background:#22c55e;color:white;padding:8px 14px;border:none;border-radius:6px;cursor:pointer;}
+        .halaman{display:none;}.halaman.aktif{display:block;}
+        .diagram{margin-top:15px;padding:15px;background:#ecfdf5;border-radius:8px;}
+        .foto-container{margin-top:15px;}
+        .foto-container img{max-width:100%;max-height:300px;border-radius:8px;margin-top:10px;}
+    </style>
+</head>
+<body>
+<div class="login-container" id="loginPage">
+    <div class="login-box">
+        <h2>🔐 LOGIN DASHBOARD</h2>
+        <div class="input-group"><label>Username</label><input type="text" id="username"></div>
+        <div class="input-group"><label>Password</label><input type="password" id="password"></div>
+        <button class="btn-login" onclick="login()">Masuk</button>
+    </div>
+</div>
+<div class="dashboard" id="dashboardPage">
+    <div class="navbar">
+        <h3>📋 DASHBOARD SWALAYAN NU CAMPLONG</h3>
+        <button class="btn-logout" onclick="logout()">Keluar</button>
+    </div>
+    <div class="wrapper">
+        <div class="sidebar">
+            <button onclick="bukaHalaman('home')">🏠 Home</button>
+            <button onclick="bukaHalaman('haddad')">⏰ Keterlambatan Haddad</button>
+            <button onclick="bukaHalaman('shift')">🔁 Keterlambatan Shift</button>
+            <button onclick="bukaHalaman('minus')">💸 Minus Kasir</button>
+            <button id="menuPemilik" onclick="bukaHalaman('akun')">👤 Kelola Akun</button>
+        </div>
+        <div class="content">
+            <div class="halaman aktif" id="halaman-home">
+                <div class="card">
+                    <h3>Selamat Datang di Dashboard Swalayan Nu Camplong</h3><br>
+                    <p>Gunakan menu di sebelah kiri untuk mengelola data <strong>Keterlambatan Haddad, Keterlambatan Shift, dan Minus Kasir</strong>.</p>
+                    <div class="foto-container" id="tampilFotoHome"></div>
+                </div>
+            </div>
+            <div class="halaman" id="halaman-haddad">
+                <div class="card" id="formHaddad">
+                    <h3>⏰ INPUT KETERLAMBATAN HADDAD</h3><br>
+                    <div class="input-group"><label>Nama Karyawan</label><input type="text" id="namaHaddad"></div>
+                    <div class="input-group"><label>Tanggal</label><input type="date" id="tglHaddad"></div>
+                    <div class="input-group"><label>Keterangan</label><input type="text" id="ketHaddad"></div>
+                    <button class="btn-hijau" onclick="simpanHaddad()">💾 Simpan</button>
+                </div>
+                <div class="card">
+                    <h3>📋 REKAP KETERLAMBATAN HADDAD</h3>
+                    <table><thead><tr><th>Nama</th><th>Tanggal</th><th>Keterangan</th></tr></thead><tbody id="isiHaddad"></tbody></table>
+                    <div class="diagram"><h4>📊 Diagram Karyawan Terlambat Haddad</h4><div id="diagramHaddad"></div></div>
+                </div>
+            </div>
+            <div class="halaman" id="halaman-shift">
+                <div class="card" id="formShift">
+                    <h3>🔁 INPUT KETERLAMBATAN SHIFT</h3><br>
+                    <div class="input-group"><label>Nama Karyawan</label><input type="text" id="namaShift"></div>
+                    <div class="input-group"><label>Tanggal</label><input type="date" id="tglShift"></div>
+                    <div class="input-group"><label>Keterangan</label><input type="text" id="ketShift"></div>
+                    <button class="btn-hijau" onclick="simpanShift()">💾 Simpan</button>
+                </div>
+                <div class="card">
+                    <h3>📋 REKAP KETERLAMBATAN SHIFT</h3>
+                    <table><thead><tr><th>Nama</th><th>Tanggal</th><th>Keterangan</th></tr></thead><tbody id="isiShift"></tbody></table>
+                    <div class="diagram"><h4>📊 Diagram Karyawan Terlambat Shift</h4><div id="diagramShift"></div></div>
+                </div>
+            </div>
+            <div class="halaman" id="halaman-minus">
+                <div class="card" id="formMinus">
+                    <h3>💸 INPUT MINUS KASIR</h3><br>
+                    <div class="input-group"><label>Nama Kasir</label><input type="text" id="namaMinus"></div>
+                    <div class="input-group"><label>Tanggal</label><input type="date" id="tglMinus"></div>
+                    <div class="input-group"><label>Jumlah Minus (Rp)</label><input type="number" id="jumlahMinus"></div>
+                    <button class="btn-hijau" onclick="simpanMinus()">💾 Simpan</button>
+                </div>
+                <div class="card">
+                    <h3>📋 REKAP MINUS KASIR</h3>
+                    <table><thead><tr><th>Nama</th><th>Tanggal</th><th>Jumlah Minus</th></tr></thead><tbody id="isiMinus"></tbody></table>
+                    <div class="diagram"><h4>📊 Diagram Minus Kasir</h4><div id="diagramMinus"></div></div>
+                </div>
+            </div>
+            <div class="halaman" id="halaman-akun">
+                <div class="card" id="panelTambahClient">
+                    <h3>➕ Tambah Akun Client</h3><br>
+                    <div class="input-group"><label>Username Client Baru</label><input type="text" id="newUser"></div>
+                    <div class="input-group"><label>Password Client Baru</label><input type="password" id="newPass"></div>
+                    <button class="btn-hijau" onclick="tambahAkun()">Simpan Akun Client</button>
+                </div>
+                <div class="card" id="panelUnggahFoto">
+                    <h3>🖼️ Unggah Foto (Hanya Pemilik)</h3><br>
+                    <div class="input-group"><label>Pilih Foto</label><input type="file" id="inputFoto" accept="image/*"></div>
+                    <button class="btn-hijau" onclick="unggahFoto()">💾 Simpan Foto</button>
+                </div>
+                <div class="card">
+                    <h3>📋 Daftar Semua Akun</h3>
+                    <table><thead><tr><th>Username</th><th>Status</th></tr></thead><tbody id="isiTabelAkun"></tbody></table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+localStorage.removeItem("daftarAkun");
+localStorage.removeItem("dataHaddad");
+localStorage.removeItem("dataShift");
+localStorage.removeItem("dataMinus");
+localStorage.removeItem("fotoDashboard");
+let akunAwal = [{user:"Maspeng", pass:"140800", status:"Pemilik"}];
+localStorage.setItem("daftarAkun", JSON.stringify(akunAwal));
+if (!localStorage.getItem("dataHaddad")) localStorage.setItem("dataHaddad", JSON.stringify([]));
+if (!localStorage.getItem("dataShift")) localStorage.setItem("dataShift", JSON.stringify([]));
+if (!localStorage.getItem("dataMinus")) localStorage.setItem("dataMinus", JSON.stringify([]));
+let userSekarang = null;
+let fotoBase64 = "";
+function login(){
+    const user = document.getElementById('username').value;
+    const pass = document.getElementById('password').value;
+    const daftar = JSON.parse(localStorage.getItem("daftarAkun"));
+    const cocok = daftar.find(a => a.user === user && a.pass === pass);
+    if(cocok){
+        userSekarang = cocok;
+        document.getElementById('loginPage').style.display = 'none';
+        document.getElementById('dashboardPage').style.display = 'block';
+        if(cocok.status !== "Pemilik"){
+            document.getElementById("menuPemilik").style.display = "none";
+            document.getElementById("formHaddad").style.display = "none";
+            document.getElementById("formShift").style.display = "none";
+            document.getElementById("formMinus").style.display = "none";
+            document.getElementById("panelUnggahFoto").style.display = "none";
+        }
+        tampilkanDaftarAkun(); tampilkanSemuaData(); tampilkanFoto();
+    }else{alert("❌ Username atau Password salah!");}
+}
+function logout(){
+    userSekarang = null;
+    document.getElementById('loginPage').style.display = 'flex';
+    document.getElementById('dashboardPage').style.display = 'none';
+    document.getElementById('username').value = "";
+    document.getElementById('password').value = "";
+}
+function tambahAkun(){
+    if(userSekarang.status !== "Pemilik"){alert("❌ Hanya Pemilik yang boleh menambah client!");return;}
+    const userBaru = document.getElementById("newUser").value;
+    const passBaru = document.getElementById("newPass").value;
+    if(userBaru === "" || passBaru === ""){alert("⚠️ Semua kolom harus diisi!");return;}
+    let daftar = JSON.parse(localStorage.getItem("daftarAkun"));
+    daftar.push({user:userBaru, pass:passBaru, status:"Client"});
+    localStorage.setItem("daftarAkun", JSON.stringify(daftar));
+    document.getElementById("newUser").value = "";
+    document.getElementById("newPass").value = "";
+    alert("✅ Akun client berhasil ditambahkan!");
+    tampilkanDaftarAkun();
+}
+function tampilkanDaftarAkun(){
+    const daftar = JSON.parse(localStorage.getItem("daftarAkun"));
+    let html = ""; daftar.forEach(a => {html += `<tr><td>${a.user}</td><td>${a.status}</td></tr>`;});
+    document.getElementById("isiTabelAkun").innerHTML = html;
+}
+function bukaHalaman(nama){
+    document.querySelectorAll(".halaman").forEach(h => h.classList.remove("aktif"));
+    document.getElementById("halaman-"+nama).classList.add("aktif");
+}
+function simpanHaddad(){
+    if(userSekarang.status !== "Pemilik"){alert("❌ Hanya Pemilik yang boleh input data!");return;}
+    const nama = document.getElementById("namaHaddad").value;
+    const tgl = document.getElementById("tglHaddad").value;
+    const ket = document.getElementById("ketHaddad").value;
+    if(nama === "" || tgl === "" || ket === ""){alert("⚠️ Semua kolom harus diisi!");return;}
+    let data = JSON.parse(localStorage.getItem("dataHaddad"));
+    data.push({nama:nama, tanggal:tgl, keterangan:ket});
+    localStorage.setItem("dataHaddad", JSON.stringify(data));
+    document.getElementById("namaHaddad").value = "";
+    document.getElementById("tglHaddad").value = "";
+    document.getElementById("ketHaddad").value = "";
+    tampilkanSemuaData();
+}
+function simpanShift(){
+    if(userSekarang.status !== "Pemilik"){alert("❌ Hanya Pemilik yang boleh input data!");return;}
+    const nama = document.getElementById("namaShift").value;
+    const tgl = document.getElementById("tglShift").value;
+    const ket = document.getElementById("ketShift").value;
+    if(nama === "" || tgl === "" || ket === ""){alert("⚠️ Semua kolom harus diisi!");return;}
+    let data = JSON.parse(localStorage.getItem("dataShift"));
+    data.push({nama:nama, tanggal:tgl, keterangan:ket});
+    localStorage.setItem("dataShift", JSON.stringify(data));
+    document.getElementById("namaShift").value = "";
+    document.getElementById("tglShift").value = "";
+    document.getElementById("ketShift").value = "";
+    tampilkanSemuaData();
+}
+function simpanMinus(){
+    if(userSekarang.status !== "Pemilik"){alert("❌ Hanya Pemilik yang boleh input data!");return;}
+    const nama = document.getElementById("namaMinus").value;
+    const tgl = document.getElementById("tglMinus").value;
+    const jumlah = document.getElementById("jumlahMinus").value;
+    if(nama === "" || tgl === "" || jumlah === ""){alert("⚠️ Semua kolom harus diisi!");return;}
+    let data = JSON.parse(localStorage.getItem("dataMinus"));
+    data.push({nama:nama, tanggal:tgl, jumlah:jumlah});
+    localStorage.setItem("dataMinus", JSON.stringify(data));
+    document.getElementById("namaMinus").value = "";
+    document.getElementById("tglMinus").value = "";
+    document.getElementById("jumlahMinus").value = "";
+    tampilkanSemuaData();
+}
+function buatDiagramNama(data){
+    let hitung = {};
+    data.forEach(i=>{
+        if(hitung[i.nama]) hitung[i.nama]++;
+        else hitung[i.nama] = 1;
+    });
+    let hasil = "";
+    for(let nama in hitung){
+        hasil += `<strong>${nama}</strong> : ${hitung[nama]} kali | `;
+    }
+    if(hasil === "") hasil = "Belum ada data";
+    return hasil;
+}
+function tampilkanSemuaData(){
+    let dataH = JSON.parse(localStorage.getItem("dataHaddad"));
+    let htmlH = "";
+    dataH.forEach(i => {htmlH += `<tr><td>${i.nama}</td><td>${i.tanggal}</td><td>${i.keterangan}</td></tr>`;});
+    document.getElementById("isiHaddad").innerHTML = htmlH;
+    document.getElementById("diagramHaddad").innerHTML = buatDiagramNama(dataH);
+
+    let dataS = JSON.parse(localStorage.getItem("dataShift"));
+    let htmlS = "";
+    dataS.forEach(i => {htmlS += `<tr><td>${i.nama}</td><td>${i.tanggal}</td><td>${i.keterangan}</td></tr>`;});
+    document.getElementById("isiShift").innerHTML = htmlS;
+    document.getElementById("diagramShift").innerHTML = buatDiagramNama(dataS);
+
+    let dataM = JSON.parse(localStorage.getItem("dataMinus"));
+    let htmlM = "";
+    dataM.forEach(i => {htmlM += `<tr><td>${i.nama}</td><td>${i.tanggal}</td><td>${i.jumlah}</td></tr>`;});
+    document.getElementById("isiMinus").innerHTML = htmlM;
+    document.getElementById("diagramMinus").innerHTML = buatDiagramNama(dataM);
+}
+function unggahFoto(){
+    if(userSekarang.status !== "Pemilik"){alert("❌ Hanya Pemilik yang boleh mengunggah foto!");return;}
+    const input = document.getElementById("inputFoto");
+    const file = input.files[0];
+    if(!file){alert("⚠️ Pilih foto terlebih dahulu!");return;}
+    const reader = new FileReader();
+    reader.onload = function(e){
+        localStorage.setItem("fotoDashboard", e.target.result);
+        alert("✅ Foto berhasil disimpan!");
+        tampilkanFoto();
+    };
+    reader.readAsDataURL(file);
+}
+function tampilkanFoto(){
+    const foto = localStorage.getItem("fotoDashboard");
+    if(foto){
+        document.getElementById("tampilFotoHome").innerHTML = `<h4>🖼️ Foto Dashboard</h4><img src="${foto}" alt="Foto Dashboard">`;
+    }else{
+        document.getElementById("tampilFotoHome").innerHTML = "";
+    }
+}
+</script>
+</body>
+</html>
+    
